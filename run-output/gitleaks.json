@@ -1,0 +1,22 @@
+[
+ {
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 13,
+  "EndLine": 13,
+  "StartColumn": 8,
+  "EndColumn": 64,
+  "Match": "advising_api_key = \"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "app/server.js",
+  "SymlinkFile": "",
+  "Commit": "8f7e8d514108c226d123bdd8a32a0f0775af3638",
+  "Entropy": 5.1143694,
+  "Author": "Andrew Louis",
+  "Email": "138070159+AndrewL-22@users.noreply.github.com",
+  "Date": "2026-12-12T18:27:27Z",
+  "Message": "Add starter files",
+  "Tags": [],
+  "RuleID": "generic-api-key",
+  "Fingerprint": "8f7e8d514108c226d123bdd8a32a0f0775af3638:app/server.js:generic-api-key:13"
+ }
+]

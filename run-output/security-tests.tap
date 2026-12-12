@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: SR-AUTHZ-02: a student cannot read another student's ledger
+ok 1 - SR-AUTHZ-02: a student cannot read another student's ledger
+  ---
+  duration_ms: 63.822797
+  type: 'test'
+  ...
+# Subtest: SR-AUTHZ-02: a student can still read their own ledger
+ok 2 - SR-AUTHZ-02: a student can still read their own ledger
+  ---
+  duration_ms: 13.957413
+  type: 'test'
+  ...
+# Subtest: SR-AUTH-01: anonymous caller cannot read a ledger
+ok 3 - SR-AUTH-01: anonymous caller cannot read a ledger
+  ---
+  duration_ms: 55.042221
+  type: 'test'
+  ...
+# Subtest: SR-INJ-03: expression input is not executed
+ok 4 - SR-INJ-03: expression input is not executed
+  ---
+  duration_ms: 54.812842
+  type: 'test'
+  ...
+# Subtest: INV-05: parser never throws on hostile input
+ok 5 - INV-05: parser never throws on hostile input
+  ---
+  duration_ms: 1.493955
+  type: 'test'
+  ...
+# Subtest: INV-05: parser never throws on 500 generated inputs
+ok 6 - INV-05: parser never throws on 500 generated inputs
+  ---
+  duration_ms: 7.735036
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.831079
