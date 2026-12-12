@@ -41,7 +41,16 @@ The pipeline reads **only** the JSON block below. `block` fails the build, `warn
       "informational": "record"
     }
   },
-  "exceptions": []
+  "exceptions": [
+    {
+      "source": "secrets",
+      "id": "8f7e8d514108c226d123bdd8a32a0f0775af3638:app/server.js:generic-api-key:13",
+      "decision": "record",
+      "reason": "Fake lab key that grants no access. Removed from source; it remains only in Git history.",
+      "approved_by": "Andrew Louis",
+      "expires": "2027-01-31"
+    }
+  ]
 }
 ```
 

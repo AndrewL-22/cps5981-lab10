@@ -10,15 +10,21 @@ const { parseRegistration } = require('./parse');
 const store = require('./store');
 
 const PORT = process.env.PORT || 3000;
-const advising_api_key = "advk_Q7m2xR9vL4tP8sK1wZ6nB3cH5jD0fGy";
+const advising_api_key = process.env.ADVISING_API_KEY || '';
 
 const DEFAULTS = { term: '2026FA', status: 'pending' };
 
 function send(res, code, body, type) {
   res.writeHead(code, {
     'Content-Type': type || 'application/json',
-    'X-Powered-By': 'CougarAdvising/1.0 (Node)',
-    'Access-Control-Allow-Origin': '*'
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Cross-Origin-Embedder-Policy': 'require-corp',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Cache-Control': 'no-store'
   });
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
 }
@@ -45,6 +51,11 @@ const HOME = `<!doctype html><html><head><title>Cougar Advising</title></head>
   <li><a href="/api/health">Service health</a></li>
 </ul></body></html>`;
 
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return text.replace(/[&<>"']/g, (c) => map[c]);
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname;
@@ -54,19 +65,22 @@ async function handle(req, res) {
   }
 
   if (req.method === 'GET' && path === '/api/health') {
-    return send(res, 200, { ok: true, integration: advising_api_key.slice(0, 5) + '...' });
+    return send(res, 200, { ok: true, integration: Boolean(advising_api_key) });
   }
 
   // Catalogue search - echoes the query back into HTML.
   if (req.method === 'GET' && path === '/search') {
     const q = url.searchParams.get('q') || '';
-    return send(res, 200, `<html><body><h1>Results for ${q}</h1><p>No courses matched.</p></body></html>`, 'text/html');
+    return send(res, 200, `<html><body><h1>Results for ${escapeHtml(q)}</h1><p>No courses matched.</p></body></html>`, 'text/html');
   }
 
   // GPA estimate - evaluates an expression supplied by the caller.
   if (req.method === 'GET' && path === '/api/gpa') {
     const expr = url.searchParams.get('expr') || '0';
-    const value = eval(expr);
+    const value = Number(expr);
+    if (!Number.isFinite(value) || value < 0 || value > 4) {
+      return send(res, 400, { error: 'expr must be a number from 0 to 4' });
+    }
     return send(res, 200, { estimate: value });
   }
 
@@ -85,6 +99,7 @@ async function handle(req, res) {
   if (req.method === 'GET' && m) {
     const session = currentSession(req);
     if (!session) return send(res, 401, { error: 'login required' });
+    if (m[1] !== session.studentId) return send(res, 403, { error: 'forbidden' });
     const ledger = store.ledgers[m[1]];
     if (!ledger) return send(res, 404, { error: 'not found' });
     return send(res, 200, { studentId: m[1], ...ledger });
@@ -95,6 +110,7 @@ async function handle(req, res) {
     const session = currentSession(req);
     if (!session) return send(res, 401, { error: 'login required' });
     const reg = parseRegistration(await readBody(req));
+    if (!reg) return send(res, 400, { error: 'invalid registration' });
     const record = _.merge({}, DEFAULTS, reg, { studentId: session.studentId });
     return send(res, 201, record);
   }
@@ -102,7 +118,9 @@ async function handle(req, res) {
   return send(res, 404, { error: 'no such route' });
 }
 
-const server = http.createServer((req, res) => { handle(req, res); });
+const server = http.createServer((req, res) => {
+  handle(req, res).catch(() => send(res, 400, { error: 'bad request' }));
+});
 
 module.exports = server;
 
