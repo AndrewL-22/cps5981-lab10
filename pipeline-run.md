@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Student | Andrew Louis |
+| Students | Andrew Louis and Gustavo Garcia |
 | GitHub | AndrewL-22 |
 | Repository | https://github.com/AndrewL-22/cps5981-lab10 |
 | Pull request (gate blocked) | https://github.com/AndrewL-22/cps5981-lab10/pull/1 |
